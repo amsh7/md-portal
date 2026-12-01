@@ -503,13 +503,19 @@
   },
   "positions": {
     "vp": "VP",
-    "salesManager": "Sales Manager",
     "bdm": "Business Development Manager",
     "salesRep": "Sales Representative",
-    "financeManager": "Finance Manager",
-    "warehouseSupervisor": "Warehouse Supervisor",
+    "financeManager": "Finance & Administrative Manager",
     "hrSpecialist": "HR Specialist",
-    "officeEmployee": "Office Employee"
+    "officeEmployee": "Office Employee",
+    "warehouseManager": "Warehouses & Treasury Manager",
+    "businessCoordinator": "Business Coordinator - Sales",
+    "salesAssistant": "Sales Assistant & Coordinator",
+    "financialAnalyst": "Financial Analyst",
+    "areaManagerCollections": "Area Manager - Collections",
+    "adminAffairs": "Administrative Affairs Specialist",
+    "driver": "Driver",
+    "supportServices": "Support Services"
   },
   "permits": {
     "tab": "Missions & permissions",
@@ -526,7 +532,7 @@
   },
   "hrl": {
     "tab": "HR letters",
-    "hint": "Request an official HR letter or document — e.g. a salary-breakdown letter for a bank, or stamping social-insurance papers. The Finance Manager approves it first, then HR prepares it.",
+    "hint": "Request an official HR letter or document — e.g. a salary-breakdown letter for a bank, or stamping social-insurance papers. The Finance & Administrative Manager approves it first (administrative sign-off), then HR prepares it.",
     "letter": "Letter / document",
     "types": {
       "salary": "Salary-breakdown letter (مفردات مرتب)",

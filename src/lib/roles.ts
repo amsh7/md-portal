@@ -50,13 +50,23 @@ export interface Position {
   is_finance_approver?: boolean;
 }
 
+// Mirrors the company org chart (Dec 2026): Bahaa = Finance & Administrative
+// Manager (his branch: warehouses/treasury, driver, financial analyst,
+// collections area managers, admin affairs, support services); Wael = Business
+// Development Manager (his branch: sales team). Out-source parties get no accounts.
 export const POSITIONS: Position[] = [
   { key: 'vp', title: 'VP', role: 'manager', department: 'Admin', is_approver: true },
-  { key: 'salesManager', title: 'Sales Manager', role: 'manager', department: 'Sales' },
   { key: 'bdm', title: 'Business Development Manager', role: 'manager', department: 'Sales' },
+  { key: 'financeManager', title: 'Finance & Administrative Manager', role: 'employee', department: 'Finance', is_finance_approver: true },
   { key: 'salesRep', title: 'Sales Representative', role: 'sales_rep', department: 'Sales' },
-  { key: 'financeManager', title: 'Finance Manager', role: 'employee', department: 'Finance', is_finance_approver: true },
-  { key: 'warehouseSupervisor', title: 'Warehouse Supervisor', role: 'warehouse', department: 'Warehouse' },
+  { key: 'businessCoordinator', title: 'Business Coordinator - Sales', role: 'employee', department: 'Sales' },
+  { key: 'salesAssistant', title: 'Sales Assistant & Coordinator', role: 'employee', department: 'Sales' },
+  { key: 'warehouseManager', title: 'Warehouses & Treasury Manager', role: 'warehouse', department: 'Warehouse' },
+  { key: 'financialAnalyst', title: 'Financial Analyst', role: 'employee', department: 'Finance' },
+  { key: 'areaManagerCollections', title: 'Area Manager - Collections', role: 'employee', department: 'Collections' },
+  { key: 'adminAffairs', title: 'Administrative Affairs Specialist', role: 'employee', department: 'Admin' },
+  { key: 'driver', title: 'Driver', role: 'employee', department: 'Drivers' },
+  { key: 'supportServices', title: 'Support Services', role: 'employee', department: 'Office' },
   { key: 'hrSpecialist', title: 'HR Specialist', role: 'hr', department: 'Admin' },
   { key: 'officeEmployee', title: 'Office Employee', role: 'employee', department: 'Office' },
 ];
@@ -66,12 +76,17 @@ export const JOB_TITLES = [
   'General Manager',
   'VP',
   'Business Development Manager',
+  'Finance & Administrative Manager',
+  'Warehouses & Treasury Manager',
   'Sales Representative',
-  'Warehouse Keeper',
+  'Business Coordinator - Sales',
+  'Sales Assistant & Coordinator',
+  'Financial Analyst',
+  'Area Manager - Collections',
+  'Administrative Affairs Specialist',
   'HR Specialist',
-  'Accountant',
-  'Regulatory Affairs',
   'Driver',
+  'Support Services',
 ] as const;
 
 /** Which sidebar modules each role can see. Frontend UX only — RLS enforces the real rules. */
