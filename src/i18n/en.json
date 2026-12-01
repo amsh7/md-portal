@@ -64,9 +64,10 @@
     "jobTitle": "Job title",
     "jobTitlePh": "e.g. Business Development Manager",
     "approverFlag": "Approver (GM/VP)",
-    "financeFlag": "Finance approver",
+    "financeFlag": "Finance/Admin approver (HR letters)",
     "position": "Position",
-    "exactTitle": "Exact job title (optional)"
+    "exactTitle": "Exact job title (optional)",
+    "treasuryFlag": "Treasury approver (money)"
   },
   "roles": {
     "admin": "Admin",
@@ -282,7 +283,7 @@
     "below": "{{qty}} in warehouses (min {{min}})",
     "pendingPos": "Purchase orders awaiting approval",
     "pendingLeaves": "Leave requests awaiting decision",
-    "officeFinance": "Office requests waiting for the money check",
+    "officeFinance": "Office requests waiting for your money check (Treasury)",
     "officeApprove": "Office requests waiting for final approval",
     "weeklyDue": "Last week's report not submitted yet",
     "permitsPending": "Missions / permissions awaiting your decision",
@@ -466,20 +467,20 @@
   },
   "oreq": {
     "tab": "Office requests",
-    "hint": "Need something for the office — stationery, coffee, furniture? Request it here. Finance confirms the money is available, then the GM or VP gives the final approval.",
+    "hint": "Need something for the office — stationery, coffee, furniture? Request it here. The Treasury (Warehouses & Treasury Manager) confirms the money is available, then the GM or VP gives the final approval.",
     "item": "Item",
     "itemPlaceholder": "e.g. A4 paper, 2 boxes",
     "new": "New request",
     "mine": "My requests",
     "noneMine": "No requests yet.",
-    "financeQueue": "Waiting for the money check (Finance)",
+    "financeQueue": "Waiting for the money check (Treasury)",
     "approvalQueue": "Waiting for final approval",
     "noneWaiting": "Nothing waiting.",
     "confirmFunds": "Money available",
     "fundsQuestion": "Confirm that the money is available for this purchase?",
-    "financeNote": "Finance",
+    "financeNote": "Treasury",
     "status": {
-      "pending_finance": "With Finance",
+      "pending_finance": "With Treasury",
       "pending_approval": "Awaiting approval",
       "approved": "Approved",
       "rejected": "Rejected"

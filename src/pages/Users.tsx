@@ -32,8 +32,14 @@ function InvitesPanel({ profiles }: { profiles: Profile[] | undefined }) {
   const financeSeatTaken =
     (profiles ?? []).some((p) => p.is_finance_approver) ||
     (invites ?? []).some((i) => i.is_finance_approver && !i.used_by);
+  const treasurySeatTaken =
+    (profiles ?? []).some((p) => p.is_treasury_approver) ||
+    (invites ?? []).some((i) => i.is_treasury_approver && !i.used_by);
   const positions = POSITIONS.filter(
-    (p) => !(p.is_finance_approver && financeSeatTaken) || p.key === positionKey,
+    (p) =>
+      (!(p.is_finance_approver && financeSeatTaken) &&
+        !(p.is_treasury_approver && treasurySeatTaken)) ||
+      p.key === positionKey,
   );
   const position = POSITIONS.find((p) => p.key === positionKey) ?? POSITIONS[POSITIONS.length - 1];
 
@@ -46,6 +52,7 @@ function InvitesPanel({ profiles }: { profiles: Profile[] | undefined }) {
         department: position.department,
         is_approver: !!position.is_approver,
         is_finance_approver: !!position.is_finance_approver,
+        is_treasury_approver: !!position.is_treasury_approver,
       });
       if (error) throw error;
     },
@@ -115,6 +122,9 @@ function InvitesPanel({ profiles }: { profiles: Profile[] | undefined }) {
             {inv.is_finance_approver && (
               <span className="text-xs bg-purple-50 text-purple-700 rounded px-2 py-0.5">{t('users.financeFlag')}</span>
             )}
+            {inv.is_treasury_approver && (
+              <span className="text-xs bg-teal-50 text-teal-700 rounded px-2 py-0.5">{t('users.treasuryFlag')}</span>
+            )}
             {inv.department && <span className="text-xs text-gray-500">{inv.department}</span>}
             <span className="ms-auto text-xs text-gray-400">{fmtDate(inv.created_at)}</span>
             {inv.used_by ? (
@@ -151,6 +161,7 @@ interface EditState {
   phone: string;
   is_approver: boolean;
   is_finance_approver: boolean;
+  is_treasury_approver: boolean;
 }
 
 export default function Users() {
@@ -171,9 +182,10 @@ export default function Users() {
     },
   });
 
-  // The Finance approver is a single seat: once someone holds it, the
-  // checkbox disappears from everyone else's edit row (DB enforces it too).
+  // Finance and Treasury approvers are single seats: once someone holds one,
+  // that checkbox disappears from everyone else's edit row (DB enforces it too).
   const financeSeatHolder = users?.find((x) => x.is_finance_approver);
+  const treasurySeatHolder = users?.find((x) => x.is_treasury_approver);
 
   const save = useMutation({
     mutationFn: async (patch: Partial<Profile> & { id: string }) => {
@@ -287,6 +299,16 @@ export default function Users() {
                         {t('users.financeFlag')}
                       </label>
                     )}
+                    {(!treasurySeatHolder || treasurySeatHolder.id === editing.id) && (
+                      <label className="flex items-center gap-1.5 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={editing.is_treasury_approver}
+                          onChange={(e) => setEditing({ ...editing, is_treasury_approver: e.target.checked })}
+                        />
+                        {t('users.treasuryFlag')}
+                      </label>
+                    )}
                   </td>
                   <td className="px-4 py-2 hidden sm:table-cell">
                     <select
@@ -325,6 +347,7 @@ export default function Users() {
                           phone: editing.phone || null,
                           is_approver: editing.is_approver,
                           is_finance_approver: editing.is_finance_approver,
+                          is_treasury_approver: editing.is_treasury_approver,
                         })
                       }
                     >
@@ -356,6 +379,11 @@ export default function Users() {
                         {t('users.financeFlag')}
                       </span>
                     )}
+                    {u.is_treasury_approver && (
+                      <span className="inline-block text-xs bg-teal-100 text-teal-700 rounded px-1.5 py-0.5 mt-0.5 ms-1">
+                        {t('users.treasuryFlag')}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-2.5 hidden sm:table-cell">{u.department ?? t('common.none')}</td>
                   <td className="px-4 py-2.5 hidden md:table-cell" dir="ltr">
@@ -384,6 +412,7 @@ export default function Users() {
                           phone: u.phone ?? '',
                           is_approver: u.is_approver,
                           is_finance_approver: u.is_finance_approver,
+                          is_treasury_approver: u.is_treasury_approver,
                         })
                       }
                     >

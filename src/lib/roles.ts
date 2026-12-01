@@ -24,6 +24,7 @@ export interface Profile {
   active: boolean;
   is_approver: boolean;
   is_finance_approver: boolean;
+  is_treasury_approver: boolean;
 }
 
 /** GM (admin) or anyone flagged as approver (VP) — mirrors public.can_approve() in the DB. */
@@ -31,10 +32,14 @@ export function canApprove(p: Profile | null | undefined): boolean {
   return !!p && (p.role === 'admin' || p.is_approver);
 }
 
-/** Finance approver (money check on office requests) — mirrors public.is_finance(). */
+/** HR-letters first sign-off (Bahaa, Finance & Administrative Manager) — mirrors public.is_finance(). */
 export function isFinanceApprover(p: Profile | null | undefined): boolean {
-  // The money-check step: the Finance Manager seat holder, plus GM/VP who can do any approval.
   return !!p && (p.role === 'admin' || p.is_approver || p.is_finance_approver);
+}
+
+/** Money check on office-supply requests (Mohamed Eid, treasury) — mirrors public.is_treasury(). */
+export function isTreasuryApprover(p: Profile | null | undefined): boolean {
+  return !!p && (p.role === 'admin' || p.is_approver || p.is_treasury_approver);
 }
 
 /**
@@ -48,6 +53,7 @@ export interface Position {
   department: (typeof DEPARTMENTS)[number] | null;
   is_approver?: boolean;
   is_finance_approver?: boolean;
+  is_treasury_approver?: boolean;
 }
 
 // Mirrors the company org chart (Dec 2026): Bahaa = Finance & Administrative
@@ -61,7 +67,7 @@ export const POSITIONS: Position[] = [
   { key: 'salesRep', title: 'Sales Representative', role: 'sales_rep', department: 'Sales' },
   { key: 'businessCoordinator', title: 'Business Coordinator - Sales', role: 'employee', department: 'Sales' },
   { key: 'salesAssistant', title: 'Sales Assistant & Coordinator', role: 'employee', department: 'Sales' },
-  { key: 'warehouseManager', title: 'Warehouses & Treasury Manager', role: 'warehouse', department: 'Warehouse' },
+  { key: 'warehouseManager', title: 'Warehouses & Treasury Manager', role: 'warehouse', department: 'Warehouse', is_treasury_approver: true },
   { key: 'financialAnalyst', title: 'Financial Analyst', role: 'employee', department: 'Finance' },
   { key: 'areaManagerCollections', title: 'Area Manager - Collections', role: 'employee', department: 'Collections' },
   { key: 'adminAffairs', title: 'Administrative Affairs Specialist', role: 'employee', department: 'Admin' },

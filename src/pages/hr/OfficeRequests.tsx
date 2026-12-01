@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useProfiles, byId } from '../../lib/queries';
-import { canApprove, isFinanceApprover } from '../../lib/roles';
+import { canApprove, isTreasuryApprover } from '../../lib/roles';
 import { OfficeRequest, OfficeRequestStatus, officeBadgeCls } from '../../lib/hr';
 import { fmtDate, fmtQty } from '../../lib/format';
 import { EmptyState, ErrorNote, Field, Loading, Modal, PrimaryButton, inputCls } from '../../components/ui';
@@ -34,7 +34,8 @@ export default function OfficeRequests() {
   const [comment, setComment] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const finance = isFinanceApprover(profile);
+  // Money check = the treasury seat (Mohamed Eid), not Bahaa — Dec 2026 revision.
+  const finance = isTreasuryApprover(profile);
   const approver = canApprove(profile);
 
   const { data: requests, isLoading } = useQuery({

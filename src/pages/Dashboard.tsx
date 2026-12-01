@@ -8,7 +8,7 @@ import { useHospitals, useLocations, useProducts, byId } from '../lib/queries';
 import { ShelfCount } from '../lib/counts';
 import { StockRow } from '../lib/types';
 import { LeaveBalance, LeaveRequest, addDays, weekStartOf } from '../lib/hr';
-import { canApprove, isFinanceApprover } from '../lib/roles';
+import { canApprove, isFinanceApprover, isTreasuryApprover } from '../lib/roles';
 import { fmtDate, fmtQty } from '../lib/format';
 import CheckInButton from '../components/CheckInButton';
 
@@ -61,7 +61,8 @@ export default function Dashboard() {
   const isRep = role === 'sales_rep';
   const isHr = isAdmin || role === 'hr';
   const approver = canApprove(profile);
-  const finance = isFinanceApprover(profile);
+  const finance = isFinanceApprover(profile);   // HR letters first sign-off (Bahaa)
+  const treasury = isTreasuryApprover(profile); // office-supplies money check (Mohamed Eid)
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements'],
@@ -146,7 +147,7 @@ export default function Dashboard() {
 
   const { data: officePending } = useQuery({
     queryKey: ['office_requests', 'pending'],
-    enabled: finance || approver,
+    enabled: treasury || approver,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('office_requests').select('id, status')
@@ -239,7 +240,7 @@ export default function Dashboard() {
   if (isAM && pendingCounts.length) tiles.push({ to: '/inventory/counts', count: pendingCounts.length, label: t('alerts.pendingCounts'), tone: 'amber' });
   if (approver && draftPos) tiles.push({ to: '/purchasing', count: draftPos, label: t('alerts.pendingPos'), tone: 'amber' });
   if ((isHr || approver) && pendingLeaves?.length) tiles.push({ to: '/hr/approvals', count: pendingLeaves.length, label: t('alerts.pendingLeaves'), tone: 'amber' });
-  if (finance && officeFinanceCount) tiles.push({ to: '/hr/requests', count: officeFinanceCount, label: t('alerts.officeFinance'), tone: 'amber' });
+  if (treasury && officeFinanceCount) tiles.push({ to: '/hr/requests', count: officeFinanceCount, label: t('alerts.officeFinance'), tone: 'amber' });
   if (approver && officeApprovalCount) tiles.push({ to: '/hr/requests', count: officeApprovalCount, label: t('alerts.officeApprove'), tone: 'amber' });
   if (finance && lettersFinanceCount) tiles.push({ to: '/hr/letters', count: lettersFinanceCount, label: t('alerts.lettersFinance'), tone: 'amber' });
   if ((isHr || approver) && lettersHrCount) tiles.push({ to: '/hr/letters', count: lettersHrCount, label: t('alerts.lettersHr'), tone: 'amber' });

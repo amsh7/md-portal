@@ -76,6 +76,7 @@ export interface InviteCode {
   used_at: string | null;
   is_approver: boolean;
   is_finance_approver: boolean;
+  is_treasury_approver: boolean;
 }
 
 /** Is this a working day? (Fri=5 / Sat=6 are the weekend.) */
