@@ -194,6 +194,38 @@ export function officeBadgeCls(status: OfficeRequestStatus): string {
   return OREQ_BADGE[status] ?? OREQ_BADGE.pending_finance;
 }
 
+// ---------- HR letters & documents (salary letter, insurance stamp, ...) ----------
+export type HrLetterType = 'salary' | 'employment' | 'insurance' | 'other';
+export const HR_LETTER_TYPES: HrLetterType[] = ['salary', 'employment', 'insurance', 'other'];
+export type HrLetterStatus = 'pending_finance' | 'pending_hr' | 'done' | 'rejected';
+
+export interface HrLetter {
+  id: string;
+  requester_id: string;
+  letter_type: HrLetterType;
+  addressed_to: string | null;
+  details: string | null;
+  status: HrLetterStatus;
+  finance_by: string | null;
+  finance_at: string | null;
+  finance_comment: string | null;
+  done_by: string | null;
+  done_at: string | null;
+  done_comment: string | null;
+  created_at: string;
+}
+
+const HRL_BADGE: Record<HrLetterStatus, string> = {
+  pending_finance: 'bg-amber-100 text-amber-700',
+  pending_hr: 'bg-blue-100 text-blue-700',
+  done: 'bg-green-100 text-green-700',
+  rejected: 'bg-red-100 text-red-700',
+};
+
+export function hrLetterBadgeCls(status: HrLetterStatus): string {
+  return HRL_BADGE[status] ?? HRL_BADGE.pending_finance;
+}
+
 const LEAVE_BADGE: Record<LeaveStatus, string> = {
   pending: 'bg-amber-100 text-amber-700',
   approved: 'bg-green-100 text-green-700',

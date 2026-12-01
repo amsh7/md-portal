@@ -285,7 +285,9 @@
     "officeFinance": "Office requests waiting for the money check",
     "officeApprove": "Office requests waiting for final approval",
     "weeklyDue": "Last week's report not submitted yet",
-    "permitsPending": "Missions / permissions awaiting your decision"
+    "permitsPending": "Missions / permissions awaiting your decision",
+    "lettersFinance": "HR letter requests awaiting your money check",
+    "lettersHr": "HR letters to prepare"
   },
   "po": {
     "title": "Purchase orders",
@@ -521,5 +523,33 @@
     "limitReached": "Monthly limit reached — you already have 2 personal permissions this month.",
     "maxTwoHours": "A personal permission can be 2 hours at most.",
     "empty": "No missions or permissions yet."
+  },
+  "hrl": {
+    "tab": "HR letters",
+    "hint": "Request an official HR letter or document — e.g. a salary-breakdown letter for a bank, or stamping social-insurance papers. The Finance Manager approves it first, then HR prepares it.",
+    "letter": "Letter / document",
+    "types": {
+      "salary": "Salary-breakdown letter (مفردات مرتب)",
+      "employment": "Proof-of-employment letter",
+      "insurance": "Social-insurance papers / stamp",
+      "other": "Other"
+    },
+    "addressedTo": "Addressed to",
+    "addressedToPh": "e.g. the bank or authority it goes to",
+    "details": "Details",
+    "new": "New letter request",
+    "mine": "My requests",
+    "noneMine": "No letter requests yet.",
+    "financeQueue": "Waiting for your approval (Finance)",
+    "hrQueue": "For HR to prepare",
+    "financeQuestion": "Approve this request so HR can prepare it?",
+    "doneQuestion": "Mark as done — the letter/document has been prepared and handed over?",
+    "markDone": "Mark done",
+    "status": {
+      "pending_finance": "Waiting for Finance",
+      "pending_hr": "With HR",
+      "done": "Done",
+      "rejected": "Rejected"
+    }
   }
 }

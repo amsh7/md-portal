@@ -31,6 +31,7 @@ const HrLayout = lazy(() => import('./pages/hr/HrLayout'));
 const MyLeave = lazy(() => import('./pages/hr/MyLeave'));
 const Approvals = lazy(() => import('./pages/hr/Approvals'));
 const OfficeRequests = lazy(() => import('./pages/hr/OfficeRequests'));
+const Letters = lazy(() => import('./pages/hr/Letters'));
 const AnnouncementsAdmin = lazy(() => import('./pages/hr/AnnouncementsAdmin'));
 const AttendanceLayout = lazy(() => import('./pages/attendance/AttendanceLayout'));
 const CheckIn = lazy(() => import('./pages/attendance/CheckIn'));
@@ -133,6 +134,7 @@ export default function App() {
           <Route path="hr" element={<Guard path="/hr"><HrLayout /></Guard>}>
             <Route index element={<MyLeave />} />
             <Route path="requests" element={<OfficeRequests />} />
+            <Route path="letters" element={<Letters />} />
             <Route path="approvals" element={<Approvals />} />
             <Route path="announcements" element={<AnnouncementsAdmin />} />
           </Route>

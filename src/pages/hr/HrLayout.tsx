@@ -19,6 +19,7 @@ export default function HrLayout() {
       <div className="flex gap-1 border-b mb-4 overflow-x-auto">
         <NavLink to="/hr" end className={tabCls}>{t('hr.myLeave')}</NavLink>
         <NavLink to="/hr/requests" className={tabCls}>{t('oreq.tab')}</NavLink>
+        <NavLink to="/hr/letters" className={tabCls}>{t('hrl.tab')}</NavLink>
         {showApprovals && <NavLink to="/hr/approvals" className={tabCls}>{t('hr.approvals')}</NavLink>}
         {isHr && <NavLink to="/hr/announcements" className={tabCls}>{t('dashboard.announcements')}</NavLink>}
       </div>

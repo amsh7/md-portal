@@ -158,6 +158,20 @@ export default function Dashboard() {
   const officeFinanceCount = (officePending ?? []).filter((r) => r.status === 'pending_finance').length;
   const officeApprovalCount = (officePending ?? []).filter((r) => r.status === 'pending_approval').length;
 
+  const { data: lettersPending } = useQuery({
+    queryKey: ['hr_letters', 'pending'],
+    enabled: finance || approver || isHr,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hr_letters').select('id, status')
+        .in('status', ['pending_finance', 'pending_hr']);
+      if (error) throw error;
+      return data as { id: string; status: string }[];
+    },
+  });
+  const lettersFinanceCount = (lettersPending ?? []).filter((r) => r.status === 'pending_finance').length;
+  const lettersHrCount = (lettersPending ?? []).filter((r) => r.status === 'pending_hr').length;
+
   const decidesPermits = approver || profile?.role === 'manager';
   const { data: permitsPending } = useQuery({
     queryKey: ['permits', 'pending_count'],
@@ -227,6 +241,8 @@ export default function Dashboard() {
   if ((isHr || approver) && pendingLeaves?.length) tiles.push({ to: '/hr/approvals', count: pendingLeaves.length, label: t('alerts.pendingLeaves'), tone: 'amber' });
   if (finance && officeFinanceCount) tiles.push({ to: '/hr/requests', count: officeFinanceCount, label: t('alerts.officeFinance'), tone: 'amber' });
   if (approver && officeApprovalCount) tiles.push({ to: '/hr/requests', count: officeApprovalCount, label: t('alerts.officeApprove'), tone: 'amber' });
+  if (finance && lettersFinanceCount) tiles.push({ to: '/hr/letters', count: lettersFinanceCount, label: t('alerts.lettersFinance'), tone: 'amber' });
+  if ((isHr || approver) && lettersHrCount) tiles.push({ to: '/hr/letters', count: lettersHrCount, label: t('alerts.lettersHr'), tone: 'amber' });
   if (decidesPermits && permitsPending?.length) tiles.push({ to: '/attendance/permits', count: permitsPending.length, label: t('alerts.permitsPending'), tone: 'amber' });
   if (weeklyDue) tiles.push({ to: '/attendance/weekly', count: 1, label: t('alerts.weeklyDue'), tone: 'amber' });
   if ((isAM || isRep) && overdue.length) tiles.push({ to: isRep ? '/crm' : '/inventory/counts', count: overdue.length, label: isRep ? t('alerts.myDueCounts') : t('alerts.overdueCounts'), tone: 'amber' });
