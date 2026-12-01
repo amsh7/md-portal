@@ -91,7 +91,8 @@ export default function Dashboard() {
       if (error) throw error;
       return (data ?? {
         employee_id: profile!.id, year,
-        annual_total: 30, annual_used: 0, sick_total: 7, sick_used: 0,
+        annual_total: 30, annual_used: 0, casual_total: 7, casual_used: 0,
+        sick_total: 7, sick_used: 0,
       }) as LeaveBalance;
     },
   });
@@ -157,6 +158,19 @@ export default function Dashboard() {
   const officeFinanceCount = (officePending ?? []).filter((r) => r.status === 'pending_finance').length;
   const officeApprovalCount = (officePending ?? []).filter((r) => r.status === 'pending_approval').length;
 
+  const decidesPermits = approver || profile?.role === 'manager';
+  const { data: permitsPending } = useQuery({
+    queryKey: ['permits', 'pending_count'],
+    enabled: decidesPermits,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('permits').select('id, user_id')
+        .eq('status', 'pending');
+      if (error) throw error;
+      return (data as { id: string; user_id: string }[]).filter((p) => p.user_id !== profile?.id);
+    },
+  });
+
   const lastFinishedWeek = addDays(weekStartOf(new Date()), -7);
   const { data: myWeekly } = useQuery({
     queryKey: ['weekly_reports', 'me', lastFinishedWeek],
@@ -213,6 +227,7 @@ export default function Dashboard() {
   if ((isHr || approver) && pendingLeaves?.length) tiles.push({ to: '/hr/approvals', count: pendingLeaves.length, label: t('alerts.pendingLeaves'), tone: 'amber' });
   if (finance && officeFinanceCount) tiles.push({ to: '/hr/requests', count: officeFinanceCount, label: t('alerts.officeFinance'), tone: 'amber' });
   if (approver && officeApprovalCount) tiles.push({ to: '/hr/requests', count: officeApprovalCount, label: t('alerts.officeApprove'), tone: 'amber' });
+  if (decidesPermits && permitsPending?.length) tiles.push({ to: '/attendance/permits', count: permitsPending.length, label: t('alerts.permitsPending'), tone: 'amber' });
   if (weeklyDue) tiles.push({ to: '/attendance/weekly', count: 1, label: t('alerts.weeklyDue'), tone: 'amber' });
   if ((isAM || isRep) && overdue.length) tiles.push({ to: isRep ? '/crm' : '/inventory/counts', count: overdue.length, label: isRep ? t('alerts.myDueCounts') : t('alerts.overdueCounts'), tone: 'amber' });
   if (isAM && expiring.length) tiles.push({ to: '/inventory', count: expiring.length, label: t('alerts.expiring'), tone: 'red' });
@@ -239,9 +254,9 @@ export default function Dashboard() {
               {fmtQty(balance.annual_total - balance.annual_used)}
               <span className="text-sm font-normal text-gray-400"> / {fmtQty(balance.annual_total)}</span>
             </span>
-            {t('hr.annual')}
+            {t('hr.ordinaryBalance')}
             <span className="block text-xs text-gray-400 mt-0.5">
-              {t('dashboard.sickShort', { n: fmtQty(balance.sick_total - balance.sick_used) })}
+              {t('dashboard.casualShort', { n: fmtQty((balance.casual_total ?? 7) - (balance.casual_used ?? 0)) })}
             </span>
           </Link>
         )}

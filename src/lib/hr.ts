@@ -1,6 +1,14 @@
-export type LeaveType = 'annual' | 'sick' | 'casual' | 'unpaid' | 'mission' | 'personal' | 'permission';
-/** Options offered in the request form ('casual' is retired; old rows still render). */
-export const LEAVE_TYPES: LeaveType[] = ['annual', 'sick', 'personal', 'permission', 'unpaid', 'mission'];
+export type LeaveType =
+  | 'ordinary' | 'annual' | 'casual' | 'sick'
+  | 'unpaid' | 'mission' | 'personal' | 'permission'; // legacy rows still render
+/**
+ * Request-form options (Dec 2026 restructure):
+ * ordinary = 30 days/yr in advance; annual = ONE continuous week (5 working
+ * days) per year from the same 30; casual = separate 7 days, same-day OK;
+ * sick = certificate decides what it costs. Missions & personal permissions
+ * moved to Attendance → Missions & permissions.
+ */
+export const LEAVE_TYPES: LeaveType[] = ['ordinary', 'annual', 'casual', 'sick'];
 export type LeaveStatus = 'pending' | 'approved' | 'rejected';
 
 export interface LeaveRequest {
@@ -17,15 +25,19 @@ export interface LeaveRequest {
   status: LeaveStatus;
   reviewed_by: string | null;
   review_comment: string | null;
+  certificate_accepted: boolean | null; // sick only
+  absence_days: number;                 // sick without certificate beyond casual balance
   created_at: string;
 }
 
 export interface LeaveBalance {
   employee_id: string;
   year: number;
-  annual_total: number;
+  annual_total: number; // the 30-day pool (ordinary + the annual week)
   annual_used: number;
-  sick_total: number;
+  casual_total: number; // 7 casual/emergency days (also backs uncertified sick)
+  casual_used: number;
+  sick_total: number;   // legacy, unused since Dec 2026
   sick_used: number;
 }
 
@@ -66,11 +78,54 @@ export interface InviteCode {
   is_finance_approver: boolean;
 }
 
+/** Is this a working day? (Fri=5 / Sat=6 are the weekend.) */
+export function isWorkingDay(d: Date): boolean {
+  return d.getDay() !== 5 && d.getDay() !== 6;
+}
+
+/** Leave cost in days: working days only (Fri/Sat inside the range are free). */
 export function leaveDays(r: { start_date: string; end_date: string; half_day: boolean; type?: LeaveType }): number {
-  if (r.type === 'permission') return 0; // hours within one day, no day count
+  if (r.type === 'permission') return 0; // legacy: hours within one day
   if (r.half_day) return 0.5;
-  const ms = new Date(r.end_date).getTime() - new Date(r.start_date).getTime();
-  return Math.round(ms / 86400000) + 1;
+  let n = 0;
+  const d = new Date(`${r.start_date}T00:00:00`);
+  const stop = new Date(`${r.end_date}T00:00:00`);
+  while (d <= stop) {
+    if (isWorkingDay(d)) n += 1;
+    d.setDate(d.getDate() + 1);
+  }
+  return n;
+}
+
+/** The date `n` working days after `iso` (n=4 → end of a 5-working-day week). */
+export function addWorkingDays(iso: string, n: number): string {
+  let date = iso;
+  let left = n;
+  while (left > 0) {
+    date = addDays(date, 1);
+    if (isWorkingDay(new Date(`${date}T00:00:00`))) left -= 1;
+  }
+  return date;
+}
+
+// ---------- Missions & personal permissions (Attendance) ----------
+export type PermitType = 'mission' | 'personal';
+export type PermitStatus = 'pending' | 'approved' | 'rejected';
+
+export interface Permit {
+  id: string;
+  user_id: string;
+  type: PermitType;
+  on_date: string;
+  full_day: boolean;
+  start_time: string | null;
+  end_time: string | null;
+  reason: string | null;
+  status: PermitStatus;
+  decided_by: string | null;
+  decided_at: string | null;
+  decided_comment: string | null;
+  created_at: string;
 }
 
 // ---------- Weekly comings-and-goings report (sales reps) ----------

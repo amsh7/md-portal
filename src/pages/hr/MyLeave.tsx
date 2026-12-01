@@ -3,7 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
-import { LEAVE_TYPES, LeaveBalance, LeaveRequest, LeaveStatus, LeaveType, leaveBadgeCls, leaveDays } from '../../lib/hr';
+import {
+  LEAVE_TYPES, LeaveBalance, LeaveRequest, LeaveStatus, LeaveType,
+  addDays, addWorkingDays, isWorkingDay, leaveBadgeCls, leaveDays,
+} from '../../lib/hr';
 import { fmtDate, fmtQty } from '../../lib/format';
 import { EmptyState, ErrorNote, Field, Loading, Modal, PrimaryButton, inputCls } from '../../components/ui';
 
@@ -16,19 +19,41 @@ export function LeaveStatusBadge({ status }: { status: LeaveStatus }) {
   );
 }
 
+/** Extra notes under a decided sick request: certificate / absence outcome. */
+export function SickOutcome({ r }: { r: LeaveRequest }) {
+  const { t } = useTranslation();
+  if (r.type !== 'sick' || r.status !== 'approved' || r.certificate_accepted == null) return null;
+  return (
+    <div className="text-xs mt-0.5">
+      {r.certificate_accepted ? (
+        <span className="text-green-700">{t('hr.certOk')}</span>
+      ) : r.absence_days > 0 ? (
+        <span className="text-red-600">{t('hr.absenceNote', { n: fmtQty(r.absence_days) })}</span>
+      ) : (
+        <span className="text-amber-700">{t('hr.fromCasualNote')}</span>
+      )}
+    </div>
+  );
+}
+
+const todayIso = () => {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export default function MyLeave() {
   const { t } = useTranslation();
   const { profile } = useAuth();
   const qc = useQueryClient();
   const [requesting, setRequesting] = useState(false);
-  const [type, setType] = useState<LeaveType>('annual');
+  const [type, setType] = useState<LeaveType>('ordinary');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [halfDay, setHalfDay] = useState(false);
-  const [timeFrom, setTimeFrom] = useState('');
-  const [timeTo, setTimeTo] = useState('');
   const [reason, setReason] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const year = new Date().getFullYear();
 
   const { data: balance } = useQuery({
@@ -41,7 +66,8 @@ export default function MyLeave() {
       if (error) throw error;
       return (data ?? {
         employee_id: profile!.id, year,
-        annual_total: 30, annual_used: 0, sick_total: 7, sick_used: 0,
+        annual_total: 30, annual_used: 0, casual_total: 7, casual_used: 0,
+        sick_total: 7, sick_used: 0,
       }) as LeaveBalance;
     },
   });
@@ -59,6 +85,11 @@ export default function MyLeave() {
     },
   });
 
+  const isAnnual = type === 'annual';
+  const inAdvance = type === 'annual' || type === 'ordinary';
+  // Annual = one continuous week: the end date is computed, never typed.
+  const annualEnd = isAnnual && start ? addWorkingDays(start, 4) : '';
+
   const submit = useMutation({
     mutationFn: async () => {
       let attachment_path: string | null = null;
@@ -68,14 +99,11 @@ export default function MyLeave() {
         if (upErr) throw upErr;
         attachment_path = path;
       }
-      const isPermission = type === 'permission';
       const { error } = await supabase.from('leave_requests').insert({
         type,
         start_date: start,
-        end_date: isPermission || halfDay ? start : end,
-        half_day: isPermission ? false : halfDay,
-        start_time: isPermission ? timeFrom : null,
-        end_time: isPermission ? timeTo : null,
+        end_date: isAnnual ? annualEnd : halfDay ? start : end,
+        half_day: isAnnual ? false : halfDay,
         reason: reason || null,
         attachment_path,
       });
@@ -84,8 +112,15 @@ export default function MyLeave() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['my_leave'] });
       setRequesting(false);
-      setType('annual'); setStart(''); setEnd(''); setHalfDay(false);
-      setTimeFrom(''); setTimeTo(''); setReason(''); setFile(null);
+      setType('ordinary'); setStart(''); setEnd(''); setHalfDay(false);
+      setReason(''); setFile(null); setFormError(null);
+    },
+    onError: (err) => {
+      const msg = (err as Error).message ?? '';
+      if (/advance/i.test(msg)) setFormError(t('hr.advanceError'));
+      else if (/already requested this year|already approved/i.test(msg)) setFormError(t('hr.annualOnce'));
+      else if (/continuous week/i.test(msg)) setFormError(t('hr.annualShape'));
+      else setFormError(t('common.error'));
     },
   });
 
@@ -97,35 +132,49 @@ export default function MyLeave() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['my_leave'] }),
   });
 
-  const isPermission = type === 'permission';
-
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!start) return;
-    if (isPermission ? timeFrom && timeTo : halfDay || end) submit.mutate();
+    if (isAnnual && !isWorkingDay(new Date(`${start}T00:00:00`))) {
+      setFormError(t('hr.annualStartWorkday'));
+      return;
+    }
+    if (isAnnual || halfDay || end) submit.mutate();
   }
 
   if (isLoading) return <Loading />;
 
-  const annualLeft = balance ? balance.annual_total - balance.annual_used : null;
-  const sickLeft = balance ? balance.sick_total - balance.sick_used : null;
+  // ?? defaults guard against a balance row created before migration 015.
+  const ordinaryTotal = balance?.annual_total ?? 30;
+  const ordinaryLeft = balance ? ordinaryTotal - (balance.annual_used ?? 0) : null;
+  const casualTotal = balance?.casual_total ?? 7;
+  const casualLeft = balance ? casualTotal - (balance.casual_used ?? 0) : null;
+
+  const typeHints: Partial<Record<LeaveType, string>> = {
+    ordinary: t('hr.hintOrdinary'),
+    annual: t('hr.hintAnnual'),
+    casual: t('hr.hintCasual'),
+    sick: t('hr.hintSick'),
+  };
 
   return (
     <div className="space-y-4 max-w-3xl">
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-lg border p-4">
-          <p className="text-xs text-gray-500">{t('hr.annual')}</p>
+          <p className="text-xs text-gray-500">{t('hr.ordinaryBalance')}</p>
           <p className="text-2xl font-bold">
-            {annualLeft != null ? fmtQty(annualLeft) : '—'}
-            <span className="text-sm font-normal text-gray-400"> / {balance ? fmtQty(balance.annual_total) : '—'}</span>
+            {ordinaryLeft != null ? fmtQty(ordinaryLeft) : '—'}
+            <span className="text-sm font-normal text-gray-400"> / {balance ? fmtQty(ordinaryTotal) : '—'}</span>
           </p>
+          <p className="text-[11px] text-gray-400 mt-1">{t('hr.ordinaryIncludesAnnual')}</p>
         </div>
         <div className="bg-white rounded-lg border p-4">
-          <p className="text-xs text-gray-500">{t('hr.sick')}</p>
+          <p className="text-xs text-gray-500">{t('hr.casualBalance')}</p>
           <p className="text-2xl font-bold">
-            {sickLeft != null ? fmtQty(sickLeft) : '—'}
-            <span className="text-sm font-normal text-gray-400"> / {balance ? fmtQty(balance.sick_total) : '—'}</span>
+            {casualLeft != null ? fmtQty(casualLeft) : '—'}
+            <span className="text-sm font-normal text-gray-400"> / {balance ? fmtQty(casualTotal) : '—'}</span>
           </p>
+          <p className="text-[11px] text-gray-400 mt-1">{t('hr.casualBacksSick')}</p>
         </div>
       </div>
 
@@ -158,6 +207,7 @@ export default function MyLeave() {
                     <span className="text-xs text-gray-400" dir="ltr"> {r.start_time.slice(0, 5)}–{r.end_time?.slice(0, 5)}</span>
                   )}
                   {r.review_comment && <div className="text-xs text-gray-500">{r.review_comment}</div>}
+                  <SickOutcome r={r} />
                 </td>
                 <td className="px-4 py-2.5 text-end">{r.type === 'permission' ? '—' : fmtQty(leaveDays(r))}</td>
                 <td className="px-4 py-2.5"><LeaveStatusBadge status={r.status} /></td>
@@ -181,40 +231,43 @@ export default function MyLeave() {
         <Modal title={t('hr.newRequest')} onClose={() => setRequesting(false)}>
           <form onSubmit={onSubmit} className="space-y-3">
             <Field label={t('hr.type')}>
-              <select className={inputCls} value={type} onChange={(e) => setType(e.target.value as LeaveType)}>
+              <select
+                className={inputCls}
+                value={type}
+                onChange={(e) => { setType(e.target.value as LeaveType); setFormError(null); setHalfDay(false); }}
+              >
                 {LEAVE_TYPES.map((lt) => <option key={lt} value={lt}>{t(`hr.types.${lt}`)}</option>)}
               </select>
             </Field>
-            {!isPermission && (
+            {typeHints[type] && <p className="text-xs text-gray-500">{typeHints[type]}</p>}
+            {!isAnnual && (
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={halfDay} onChange={(e) => setHalfDay(e.target.checked)} />
                 {t('hr.halfDay')}
               </label>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <Field label={isPermission || halfDay ? t('common.date') : t('hr.from')} required>
-                <input type="date" required className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} />
+              <Field label={halfDay && !isAnnual ? t('common.date') : t('hr.from')} required>
+                <input
+                  type="date" required className={inputCls} value={start}
+                  min={inAdvance ? addDays(todayIso(), 1) : undefined}
+                  onChange={(e) => { setStart(e.target.value); setFormError(null); }}
+                />
               </Field>
-              {!isPermission && !halfDay && (
+              {isAnnual ? (
+                <Field label={t('hr.to')}>
+                  <input type="date" disabled className={inputCls} value={annualEnd} />
+                </Field>
+              ) : !halfDay && (
                 <Field label={t('hr.to')} required>
                   <input type="date" required min={start} className={inputCls} value={end} onChange={(e) => setEnd(e.target.value)} />
                 </Field>
               )}
             </div>
-            {isPermission && (
-              <div className="grid grid-cols-2 gap-3">
-                <Field label={t('hr.timeFrom')} required>
-                  <input type="time" required className={inputCls} value={timeFrom} onChange={(e) => setTimeFrom(e.target.value)} />
-                </Field>
-                <Field label={t('hr.timeTo')} required>
-                  <input type="time" required className={inputCls} value={timeTo} onChange={(e) => setTimeTo(e.target.value)} />
-                </Field>
-              </div>
-            )}
             <Field label={t('hr.reason')}>
               <textarea className={inputCls} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
             </Field>
-            <Field label={t('hr.attachment')}>
+            <Field label={type === 'sick' ? t('hr.attachmentSick') : t('hr.attachment')}>
               <input
                 type="file"
                 className="text-sm"
@@ -222,7 +275,7 @@ export default function MyLeave() {
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </Field>
-            {submit.isError && <ErrorNote message={t('common.error')} />}
+            {(formError || submit.isError) && <ErrorNote message={formError ?? t('common.error')} />}
             <div className="flex justify-end gap-2">
               <button type="button" className="text-sm text-gray-500 px-3" onClick={() => setRequesting(false)}>
                 {t('common.cancel')}

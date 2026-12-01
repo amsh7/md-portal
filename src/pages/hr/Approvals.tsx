@@ -6,7 +6,7 @@ import { useProfiles, byId } from '../../lib/queries';
 import { LeaveRequest, leaveDays } from '../../lib/hr';
 import { fmtDate, fmtQty } from '../../lib/format';
 import { EmptyState, ErrorNote, Field, Loading, Modal, PrimaryButton, inputCls } from '../../components/ui';
-import { LeaveStatusBadge } from './MyLeave';
+import { LeaveStatusBadge, SickOutcome } from './MyLeave';
 
 export default function Approvals() {
   const { t, i18n } = useTranslation();
@@ -15,6 +15,7 @@ export default function Approvals() {
   const profileMap = byId(profiles);
   const [deciding, setDeciding] = useState<{ req: LeaveRequest; approve: boolean } | null>(null);
   const [comment, setComment] = useState('');
+  const [certificate, setCertificate] = useState<boolean | null>(null); // sick approvals only
   const [error, setError] = useState<string | null>(null);
   const ar = i18n.language === 'ar';
 
@@ -35,6 +36,7 @@ export default function Approvals() {
         p_request_id: req.id,
         p_approve: approve,
         p_comment: comment || null,
+        p_certificate: req.type === 'sick' && approve ? certificate : null,
       });
       if (error) throw error;
     },
@@ -44,6 +46,7 @@ export default function Approvals() {
       qc.invalidateQueries({ queryKey: ['leave_balance'] });
       setDeciding(null);
       setComment('');
+      setCertificate(null);
       setError(null);
     },
     onError: (err) => {
@@ -78,6 +81,7 @@ export default function Approvals() {
             <span className="text-xs text-gray-400" dir="ltr"> {r.start_time.slice(0, 5)}–{r.end_time?.slice(0, 5)}</span>
           )}
           {r.reason && <div className="text-xs text-gray-500">{r.reason}</div>}
+          <SickOutcome r={r} />
           {r.attachment_path && (
             <button className="text-xs text-brand-red hover:underline" onClick={() => openAttachment(r.attachment_path!)}>
               {t('hr.viewAttachment')}
@@ -90,11 +94,11 @@ export default function Approvals() {
             <div className="flex gap-2 justify-end">
               <button
                 className="text-sm text-gray-600 border rounded px-3 py-1.5"
-                onClick={() => { setComment(''); setError(null); setDeciding({ req: r, approve: false }); }}
+                onClick={() => { setComment(''); setCertificate(null); setError(null); setDeciding({ req: r, approve: false }); }}
               >
                 {t('counts.reject')}
               </button>
-              <PrimaryButton onClick={() => { setComment(''); setError(null); setDeciding({ req: r, approve: true }); }}>
+              <PrimaryButton onClick={() => { setComment(''); setCertificate(null); setError(null); setDeciding({ req: r, approve: true }); }}>
                 {t('counts.approve')}
               </PrimaryButton>
             </div>
@@ -156,6 +160,19 @@ export default function Approvals() {
               {fmtQty(leaveDays(deciding.req))} {t('hr.days')}
             </p>
             {deciding.approve && <p className="text-sm">{t('hr.confirmApprove')}</p>}
+            {deciding.approve && deciding.req.type === 'sick' && (
+              <div className="space-y-1.5 text-sm bg-amber-50 border border-amber-200 rounded p-3">
+                <p className="font-medium">{t('hr.certQuestion')}</p>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="cert" checked={certificate === true} onChange={() => setCertificate(true)} />
+                  {t('hr.certYes')}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="cert" checked={certificate === false} onChange={() => setCertificate(false)} />
+                  {t('hr.certNo')}
+                </label>
+              </div>
+            )}
             <Field label={t('hr.comment')}>
               <textarea className={inputCls} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} />
             </Field>
@@ -164,7 +181,10 @@ export default function Approvals() {
               <button className="text-sm text-gray-500 px-3" onClick={() => setDeciding(null)}>
                 {t('common.cancel')}
               </button>
-              <PrimaryButton disabled={decide.isPending} onClick={() => decide.mutate(deciding)}>
+              <PrimaryButton
+                disabled={decide.isPending || (deciding.approve && deciding.req.type === 'sick' && certificate === null)}
+                onClick={() => decide.mutate(deciding)}
+              >
                 {deciding.approve ? t('counts.approve') : t('counts.reject')}
               </PrimaryButton>
             </div>

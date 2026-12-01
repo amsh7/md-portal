@@ -36,6 +36,7 @@ const AttendanceLayout = lazy(() => import('./pages/attendance/AttendanceLayout'
 const CheckIn = lazy(() => import('./pages/attendance/CheckIn'));
 const Visits = lazy(() => import('./pages/attendance/Visits'));
 const WeeklyReport = lazy(() => import('./pages/attendance/WeeklyReport'));
+const Permits = lazy(() => import('./pages/attendance/Permits'));
 const Reports = lazy(() => import('./pages/attendance/Reports'));
 
 /** Hash-aware pre-login routing (HashRouter only mounts after sign-in). */
@@ -139,6 +140,7 @@ export default function App() {
             <Route index element={<CheckIn />} />
             <Route path="visits" element={<Visits />} />
             <Route path="weekly" element={<WeeklyReport />} />
+            <Route path="permits" element={<Permits />} />
             <Route path="reports" element={<Reports />} />
           </Route>
           <Route path="users" element={<Guard path="/users"><Users /></Guard>} />

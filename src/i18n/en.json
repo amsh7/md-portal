@@ -32,7 +32,7 @@
     "comingSoon": "This module arrives in a later phase.",
     "myBalance": "Leave balance: {{annual}} annual · {{sick}} sick",
     "quickLinks": "Quick actions",
-    "sickShort": "{{n}} sick days left"
+    "casualShort": "{{n}} casual days left"
   },
   "users": {
     "title": "User management",
@@ -284,7 +284,8 @@
     "pendingLeaves": "Leave requests awaiting decision",
     "officeFinance": "Office requests waiting for the money check",
     "officeApprove": "Office requests waiting for final approval",
-    "weeklyDue": "Last week's report not submitted yet"
+    "weeklyDue": "Last week's report not submitted yet",
+    "permitsPending": "Missions / permissions awaiting your decision"
   },
   "po": {
     "title": "Purchase orders",
@@ -400,16 +401,36 @@
       "rejected": "Rejected"
     },
     "types": {
-      "annual": "Annual",
+      "annual": "Annual leave (1 week)",
       "sick": "Sick",
-      "casual": "Casual",
+      "casual": "Casual / Emergency",
       "unpaid": "Unpaid",
       "mission": "Mission",
       "personal": "Personal",
-      "permission": "Permission (hours)"
+      "permission": "Permission (hours)",
+      "ordinary": "Ordinary leave"
     },
     "timeFrom": "From (time)",
-    "timeTo": "To (time)"
+    "timeTo": "To (time)",
+    "ordinaryBalance": "Ordinary days",
+    "casualBalance": "Casual / Emergency days",
+    "ordinaryIncludesAnnual": "The annual week (5 days) comes out of these 30",
+    "casualBacksSick": "Also covers sick days without a certificate",
+    "hintOrdinary": "Up to 30 days a year. Must be requested in advance. Fridays and Saturdays don't count.",
+    "hintAnnual": "One continuous week (5 working days, Sunday–Thursday) per year, requested in advance — taken from your 30 days. The end date fills itself.",
+    "hintCasual": "Emergency leave — 7 days a year, separate from the 30. Can be requested on the same day.",
+    "hintSick": "Attach a stamped medical certificate if you have one: with it nothing is deducted; without it the days come from your Casual balance, and anything beyond counts as absence.",
+    "advanceError": "This leave must be requested in advance — pick a start date after today.",
+    "annualOnce": "The annual week can only be requested once per year.",
+    "annualShape": "Annual leave must be exactly one continuous week (5 working days).",
+    "annualStartWorkday": "The annual week must start on a working day (Sunday–Thursday).",
+    "certOk": "Stamped certificate — nothing deducted",
+    "fromCasualNote": "No certificate — deducted from casual days",
+    "absenceNote": "No certificate and no casual days left — {{n}} day(s) recorded as absence",
+    "certQuestion": "Did they bring a stamped medical certificate?",
+    "certYes": "Yes — certificate provided (nothing deducted)",
+    "certNo": "No — deduct from casual days (beyond that counts as absence)",
+    "attachmentSick": "Medical certificate (photo / PDF)"
   },
   "att": {
     "checkTab": "Check-in",
@@ -487,5 +508,18 @@
     "warehouseSupervisor": "Warehouse Supervisor",
     "hrSpecialist": "HR Specialist",
     "officeEmployee": "Office Employee"
+  },
+  "permits": {
+    "tab": "Missions & permissions",
+    "mission": "Mission",
+    "personal": "Personal permission",
+    "fullDay": "Full day",
+    "newPermit": "New request",
+    "myTitle": "My missions & permissions",
+    "queueTitle": "Awaiting your decision",
+    "limitNote": "Personal permission: up to 2 hours, maximum twice a month.",
+    "limitReached": "Monthly limit reached — you already have 2 personal permissions this month.",
+    "maxTwoHours": "A personal permission can be 2 hours at most.",
+    "empty": "No missions or permissions yet."
   }
 }

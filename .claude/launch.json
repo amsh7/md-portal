@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "md-portal-dev",
-      "runtimeExecutable": "/private/tmp/claude-501/-Users-ahmedhassan-Desktop-MD-AI-CRM/fe7d8ad5-231b-4f04-9511-653b8d697859/scratchpad/node-v22.14.0-darwin-arm64/bin/node",
+      "runtimeExecutable": "/private/tmp/claude-501/-Users-ahmedhassan-Desktop-MD-AI-CRM/47864e1b-d5e5-43a1-92a3-05900f962e6e/scratchpad/node-v22.14.0-darwin-arm64/bin/node",
       "runtimeArgs": ["node_modules/vite/bin/vite.js", "--port", "5173", "--strictPort"],
       "port": 5173
     }

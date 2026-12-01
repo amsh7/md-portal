@@ -33,7 +33,23 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" https://amsh7.github.io/md-portal/)",
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" https://amsh7.github.io/md-portal/)",
       "Bash(curl -s https://amsh7.github.io/md-portal/)",
-      "Bash(git -c user.name=Ahmed -c user.email=ahmedmahmoud96@gmail.com commit -q -m 'Phase 2 — CRM + Inventory core: hospitals, contacts, deals \\(kanban+table\\), products, locations, stock movements ledger + on-hand view; migration 002 \\(rep read-only, collections design-ahead\\) *)"
+      "Bash(git -c user.name=Ahmed -c user.email=ahmedmahmoud96@gmail.com commit -q -m 'Phase 2 — CRM + Inventory core: hospitals, contacts, deals \\(kanban+table\\), products, locations, stock movements ledger + on-hand view; migration 002 \\(rep read-only, collections design-ahead\\) *)",
+      "Bash(curl -s 'https://esylyqffvqzuyyutsnwo.supabase.co/rest/v1/usage_invoices?select=due_date&limit=1' -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5' -H 'Authorization: Bearer sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(curl -s 'https://esylyqffvqzuyyutsnwo.supabase.co/rest/v1/stock_on_hand?select=qty&limit=1' -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5' -H 'Authorization: Bearer sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(curl -s -w '\\\\nHTTP %{http_code}\\\\n' https://esylyqffvqzuyyutsnwo.supabase.co/auth/v1/health -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(curl -s https://esylyqffvqzuyyutsnwo.supabase.co/rest/v1/ -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5' -H 'Authorization: Bearer sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(pbcopy)",
+      "Bash(git -c user.name=Ahmed -c user.email=ahmedmahmoud96@gmail.com commit -q -m 'Migration 003: idempotent full rebuild \\(001+002 consolidated, safe on any DB state\\) *)",
+      "Bash(curl -s 'https://esylyqffvqzuyyutsnwo.supabase.co/rest/v1/stock_on_hand?select=location_id&limit=1' -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5' -H 'Authorization: Bearer sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(curl -s 'https://esylyqffvqzuyyutsnwo.supabase.co/rest/v1/usage_invoices?select=id&limit=1' -H 'apikey: sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5' -H 'Authorization: Bearer sb_publishable_cN4mPOqAVVGXUW8ejYHcnw_MeCFYiR5')",
+      "Bash(git -c user.name=Ahmed -c user.email=ahmedmahmoud96@gmail.com commit -q -m 'Migration 003: idempotent re-issue of 002 \\(rep read-only, due_date + collections prep, hospital locations, stock view\\) *)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('origin main:', d['sha'][:7], '-', d['commit']['message'][:60]\\)\")",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//Users/ahmedhassan/.nvm/versions/**)",
+      "Bash(lsof -nP -iTCP:5173 -sTCP:LISTEN)",
+      "Bash(unzip -o -q \"/Users/ahmedhassan/Downloads/Acrostak Products.docx\" -d acrostak)",
+      "Bash(python3 -)",
+      "Bash(git -c user.name=Ahmed -c user.email=ahmedmahmoud96@gmail.com commit -q -m 'Seed: Acrostak product catalog \\(6 products, ACR-### SKU scheme, prices TBD\\) *)"
     ]
   }
 }
